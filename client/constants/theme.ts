@@ -1,30 +1,53 @@
 import { Platform } from "react-native";
 
-const tintColorLight = "#007AFF";
-const tintColorDark = "#0A84FF";
+const primaryGreen = "#22c55e";
+const primaryGreenLight = "#4ade80";
+const primaryGreenDark = "#16a34a";
+const mintLight = "#dcfce7";
+const mintVeryLight = "#f0fdf4";
 
 export const Colors = {
   light: {
     text: "#11181C",
+    textSecondary: "#687076",
     buttonText: "#FFFFFF",
     tabIconDefault: "#687076",
-    tabIconSelected: tintColorLight,
-    link: "#007AFF",
-    backgroundRoot: "#FFFFFF", // Elevation 0
-    backgroundDefault: "#F2F2F2", // Elevation 1
-    backgroundSecondary: "#E6E6E6", // Elevation 2
-    backgroundTertiary: "#D9D9D9", // Elevation 3
+    tabIconSelected: primaryGreen,
+    link: primaryGreen,
+    primary: primaryGreen,
+    primaryLight: primaryGreenLight,
+    primaryDark: primaryGreenDark,
+    mint: mintLight,
+    mintVeryLight: mintVeryLight,
+    success: primaryGreen,
+    error: "#ef4444",
+    backgroundRoot: "#FFFFFF",
+    backgroundDefault: "#F2F2F2",
+    backgroundSecondary: mintVeryLight,
+    backgroundTertiary: mintLight,
+    border: "#E5E7EB",
+    cardBorder: "rgba(34, 197, 94, 0.2)",
   },
   dark: {
     text: "#ECEDEE",
+    textSecondary: "#9BA1A6",
     buttonText: "#FFFFFF",
     tabIconDefault: "#9BA1A6",
-    tabIconSelected: tintColorDark,
-    link: "#0A84FF",
-    backgroundRoot: "#1F2123", // Elevation 0
-    backgroundDefault: "#2A2C2E", // Elevation 1
-    backgroundSecondary: "#353739", // Elevation 2
-    backgroundTertiary: "#404244", // Elevation 3
+    tabIconSelected: primaryGreenLight,
+    link: primaryGreenLight,
+    primary: primaryGreenLight,
+    primaryLight: "#86efac",
+    primaryDark: primaryGreen,
+    mint: "#166534",
+    mintVeryLight: "#14532d",
+    success: primaryGreenLight,
+    error: "#f87171",
+    backgroundRoot: "#0f1211",
+    backgroundDefault: "#1a1f1c",
+    backgroundSecondary: "#1f2a22",
+    backgroundTertiary: "#243328",
+    border: "#374151",
+    cardBorder: "rgba(74, 222, 128, 0.2)",
   },
 };
 
@@ -38,6 +61,7 @@ export const Spacing = {
   "3xl": 32,
   "4xl": 40,
   "5xl": 48,
+  "6xl": 64,
   inputHeight: 48,
   buttonHeight: 52,
 };
@@ -84,6 +108,11 @@ export const Typography = {
     lineHeight: 20,
     fontWeight: "400" as const,
   },
+  tiny: {
+    fontSize: 12,
+    lineHeight: 16,
+    fontWeight: "400" as const,
+  },
   link: {
     fontSize: 16,
     lineHeight: 24,
@@ -93,13 +122,9 @@ export const Typography = {
 
 export const Fonts = Platform.select({
   ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
     sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
     serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
     rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
     mono: "ui-monospace",
   },
   default: {
