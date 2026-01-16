@@ -1,0 +1,118 @@
+Now I have all the information I need. Here's a comprehensive description of your savings tracker app that you can use as a prompt:
+
+---
+
+## Savings Goal Tracker App - Feature Description
+
+**App Name:** Spark Save Shine (or "Savings Tracker")
+
+**Purpose:** A single-user personal savings tracker app that helps you visualize progress toward a financial goal with a beautiful, animated liquid progress indicator.
+
+---
+
+### Core Features
+
+**1. Savings Goal Management**
+- Set a custom goal name (e.g., "Vacation Fund", "Emergency Savings")
+- Define a target amount in USD
+- Edit the goal name and target amount at any time via an inline editor
+- Displays current amount saved vs target amount
+- Shows remaining amount to reach the goal
+
+**2. Liquid Progress Visualization**
+- Large circular progress indicator with an animated "liquid fill" effect
+- The liquid rises based on the percentage of the goal achieved
+- Animated wave effect on the liquid surface for a dynamic, satisfying visual
+- Percentage display that animates when the value changes (number counter animation)
+- Celebration pulse animation when money is added
+- Special celebration message when 100% goal is reached
+
+**3. Add Money Dialog**
+- Modal dialog to add funds to your savings
+- Quick amount buttons ($10, $25, $50, $100) for fast entry
+- Custom amount input field with dollar sign prefix
+- Optional note field to describe what the deposit is for
+- Recent notes dropdown - shows up to 10 most frequently used notes from previous transactions for quick selection
+- Loading state while transaction is being processed
+
+**4. Transaction History**
+- Scrollable list of all deposits
+- Transactions grouped by time period:
+  - Today
+  - Yesterday
+  - This Week
+  - Last Week
+  - This Month
+  - Older
+- Each group shows a subtotal of deposits for that period
+- Each transaction displays:
+  - Note/description (or "Deposit" if no note)
+  - Time of transaction
+  - Amount in green with "+" prefix
+- Delete functionality with confirmation dialog
+- Hover effect reveals delete button
+- Empty state with friendly message when no transactions exist
+
+**5. Data Persistence**
+- All data (goal, current amount, transactions) persists locally
+- Single savings goal per user
+
+---
+
+### Visual Design
+
+**Theme:** Fresh, modern green/mint color scheme
+
+**Typography:** Plus Jakarta Sans font family
+
+**Color Palette:**
+- Primary: Green (#22c55e range)
+- Background: Light mint/off-white
+- Cards: White with subtle gradients
+- Dark mode support with darker green tones
+
+**Animations & Effects:**
+- Fade-in-up animations on page load (staggered)
+- Liquid wave animation (continuous subtle movement)
+- Celebration pulse when adding money
+- Number pop animation on percentage change
+- Transaction cards slide right on hover
+- Gradient accent bars on transaction items
+- Decorative background blurred gradient circles
+- Glass/frosted border effect on progress circle
+
+**UI Components:**
+- Rounded corners throughout (1rem radius)
+- Gradient buttons with hover lift effect
+- Backdrop blur on cards
+- Subtle shadows and borders
+- Responsive design (works on mobile and desktop)
+
+---
+
+### User Flow
+
+1. **First Launch:** User sees main screen with 0% progress, empty transaction history
+2. **Set Goal:** Click settings icon next to goal name to edit name and target amount
+3. **Add Money:** Click "Add Money" button, enter amount and optional note, submit
+4. **Track Progress:** Watch the liquid fill animation rise, see percentage update
+5. **Review History:** Scroll through transaction history grouped by time
+6. **Delete Transactions:** Hover over transaction, click delete, confirm to remove (amount is subtracted from goal progress)
+7. **Goal Complete:** When reaching 100%, a celebration banner appears
+
+---
+
+### Technical Notes for Implementation
+
+- Currency format: USD with $ symbol
+- Amounts support decimals (2 decimal places for display, step of 0.01 for input)
+- Percentage is clamped between 0-100% for display
+- Transactions sorted by newest first
+- Date formatting uses date-fns library patterns
+- All data should persist locally (localStorage, SQLite, or similar for mobile)
+
+---
+
+Add Withdrawal Feature
+Multiple Savings Goals
+Add Savings Charts
