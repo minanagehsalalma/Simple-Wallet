@@ -1,8 +1,9 @@
 import React, { useEffect } from "react";
-import { View, StyleSheet, Dimensions } from "react-native";
+import { View, StyleSheet } from "react-native";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
+  useAnimatedProps,
   withSpring,
   withRepeat,
   withTiming,
@@ -11,12 +12,13 @@ import Animated, {
   interpolate,
   useDerivedValue,
 } from "react-native-reanimated";
-import Svg, { Path, Defs, ClipPath, Circle, G } from "react-native-svg";
+import Svg, { Path, Defs, ClipPath, Circle, G, Rect } from "react-native-svg";
 
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing } from "@/constants/theme";
 
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
 interface LiquidProgressProps {
@@ -27,9 +29,6 @@ interface LiquidProgressProps {
   onCelebrate?: boolean;
 }
 
-const WAVE_HEIGHT = 8;
-const WAVE_AMPLITUDE = 6;
-
 export function LiquidProgress({
   percentage,
   currentAmount,
@@ -39,30 +38,25 @@ export function LiquidProgress({
 }: LiquidProgressProps) {
   const { theme, isDark } = useTheme();
 
-  const waveOffset = useSharedValue(0);
-  const fillHeight = useSharedValue(0);
+  const wavePhase = useSharedValue(0);
+  const fillPercent = useSharedValue(0);
   const celebrateScale = useSharedValue(1);
-  const displayPercentage = useSharedValue(0);
 
   const clampedPercentage = Math.min(Math.max(percentage, 0), 100);
 
   useEffect(() => {
-    waveOffset.value = withRepeat(
-      withTiming(1, { duration: 3000, easing: Easing.linear }),
+    wavePhase.value = withRepeat(
+      withTiming(2 * Math.PI, { duration: 2500, easing: Easing.linear }),
       -1,
       false
     );
   }, []);
 
   useEffect(() => {
-    fillHeight.value = withSpring(clampedPercentage, {
-      damping: 20,
-      stiffness: 90,
+    fillPercent.value = withSpring(clampedPercentage, {
+      damping: 15,
+      stiffness: 60,
       mass: 1,
-    });
-    displayPercentage.value = withSpring(clampedPercentage, {
-      damping: 20,
-      stiffness: 90,
     });
   }, [clampedPercentage]);
 
@@ -79,17 +73,10 @@ export function LiquidProgress({
     transform: [{ scale: celebrateScale.value }],
   }));
 
-  const derivedFillHeight = useDerivedValue(() => {
-    return interpolate(fillHeight.value, [0, 100], [size, 0]);
-  });
-
-  const animatedPercentage = useDerivedValue(() => {
-    return Math.round(displayPercentage.value);
-  });
-
   const radius = size / 2;
-  const strokeWidth = 3;
-  const innerRadius = radius - strokeWidth * 2;
+  const strokeWidth = 2;
+  const innerSize = size - strokeWidth * 4;
+  const innerRadius = innerSize / 2;
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat("en-US", {
@@ -100,7 +87,7 @@ export function LiquidProgress({
     }).format(amount);
   };
 
-  const remaining = targetAmount - currentAmount;
+  const remaining = Math.max(0, targetAmount - currentAmount);
 
   return (
     <Animated.View style={[styles.container, containerAnimatedStyle]}>
@@ -113,8 +100,9 @@ export function LiquidProgress({
               height: size,
               borderRadius: size / 2,
               borderColor: isDark
-                ? "rgba(74, 222, 128, 0.15)"
-                : "rgba(34, 197, 94, 0.12)",
+                ? "rgba(74, 222, 128, 0.2)"
+                : "rgba(34, 197, 94, 0.15)",
+              borderWidth: strokeWidth,
             },
           ]}
         />
@@ -123,66 +111,55 @@ export function LiquidProgress({
           style={[
             styles.innerCircle,
             {
-              width: size - strokeWidth * 4,
-              height: size - strokeWidth * 4,
-              borderRadius: (size - strokeWidth * 4) / 2,
+              width: innerSize,
+              height: innerSize,
+              borderRadius: innerRadius,
               backgroundColor: isDark
-                ? "rgba(34, 197, 94, 0.08)"
-                : "rgba(34, 197, 94, 0.06)",
+                ? "rgba(34, 197, 94, 0.05)"
+                : "rgba(34, 197, 94, 0.04)",
             },
           ]}
         >
-          <Svg
-            width={size - strokeWidth * 4}
-            height={size - strokeWidth * 4}
-            style={StyleSheet.absoluteFill}
-          >
+          <Svg width={innerSize} height={innerSize} style={StyleSheet.absoluteFill}>
             <Defs>
               <ClipPath id="circleClip">
-                <Circle
-                  cx={(size - strokeWidth * 4) / 2}
-                  cy={(size - strokeWidth * 4) / 2}
-                  r={innerRadius - strokeWidth}
-                />
+                <Circle cx={innerRadius} cy={innerRadius} r={innerRadius} />
               </ClipPath>
             </Defs>
             <G clipPath="url(#circleClip)">
-              <AnimatedWave
-                size={size - strokeWidth * 4}
-                waveOffset={waveOffset}
-                fillHeight={derivedFillHeight}
-                color={isDark ? "rgba(74, 222, 128, 0.35)" : "rgba(34, 197, 94, 0.25)"}
-                amplitude={WAVE_AMPLITUDE}
-                frequency={1.5}
-                phase={0}
+              <WaveFill
+                size={innerSize}
+                wavePhase={wavePhase}
+                fillPercent={fillPercent}
+                color={isDark ? "rgba(74, 222, 128, 0.25)" : "rgba(34, 197, 94, 0.18)"}
+                amplitude={6}
+                frequency={1.2}
+                phaseOffset={0}
               />
-              <AnimatedWave
-                size={size - strokeWidth * 4}
-                waveOffset={waveOffset}
-                fillHeight={derivedFillHeight}
-                color={isDark ? "rgba(74, 222, 128, 0.5)" : "rgba(34, 197, 94, 0.35)"}
-                amplitude={WAVE_AMPLITUDE * 0.8}
-                frequency={2}
-                phase={Math.PI / 2}
+              <WaveFill
+                size={innerSize}
+                wavePhase={wavePhase}
+                fillPercent={fillPercent}
+                color={isDark ? "rgba(74, 222, 128, 0.4)" : "rgba(34, 197, 94, 0.28)"}
+                amplitude={4}
+                frequency={1.8}
+                phaseOffset={Math.PI / 3}
               />
-              <AnimatedWave
-                size={size - strokeWidth * 4}
-                waveOffset={waveOffset}
-                fillHeight={derivedFillHeight}
+              <WaveFill
+                size={innerSize}
+                wavePhase={wavePhase}
+                fillPercent={fillPercent}
                 color={theme.primary}
-                amplitude={WAVE_AMPLITUDE * 0.6}
-                frequency={2.5}
-                phase={Math.PI}
-                opacity={0.7}
+                amplitude={5}
+                frequency={1.5}
+                phaseOffset={Math.PI}
+                opacity={isDark ? 0.7 : 0.6}
               />
             </G>
           </Svg>
 
           <View style={styles.contentContainer}>
-            <AnimatedPercentageText
-              percentage={animatedPercentage}
-              theme={theme}
-            />
+            <PercentageDisplay percentage={clampedPercentage} theme={theme} />
           </View>
         </View>
       </View>
@@ -196,8 +173,7 @@ export function LiquidProgress({
             type="body"
             style={[styles.targetAmount, { color: theme.textSecondary }]}
           >
-            {" "}
-            / {formatCurrency(targetAmount)}
+            {" "}/ {formatCurrency(targetAmount)}
           </ThemedText>
         </View>
         <ThemedText
@@ -211,44 +187,44 @@ export function LiquidProgress({
   );
 }
 
-interface AnimatedWaveProps {
+interface WaveFillProps {
   size: number;
-  waveOffset: Animated.SharedValue<number>;
-  fillHeight: Animated.SharedValue<number>;
+  wavePhase: Animated.SharedValue<number>;
+  fillPercent: Animated.SharedValue<number>;
   color: string;
   amplitude: number;
   frequency: number;
-  phase: number;
+  phaseOffset: number;
   opacity?: number;
 }
 
-function AnimatedWave({
+function WaveFill({
   size,
-  waveOffset,
-  fillHeight,
+  wavePhase,
+  fillPercent,
   color,
   amplitude,
   frequency,
-  phase,
+  phaseOffset,
   opacity = 1,
-}: AnimatedWaveProps) {
-  const animatedProps = useAnimatedStyle(() => {
-    const offset = waveOffset.value * Math.PI * 2;
-    const baseY = fillHeight.value;
+}: WaveFillProps) {
+  const animatedProps = useAnimatedProps(() => {
+    const fillHeight = interpolate(fillPercent.value, [0, 100], [size, 0]);
+    const phase = wavePhase.value + phaseOffset;
 
-    let d = `M 0 ${baseY}`;
+    let pathData = `M 0 ${fillHeight}`;
 
-    for (let x = 0; x <= size; x += 2) {
-      const y =
-        baseY +
-        Math.sin((x / size) * Math.PI * 2 * frequency + offset + phase) *
-          amplitude;
-      d += ` L ${x} ${y}`;
+    for (let x = 0; x <= size; x += 3) {
+      const normalizedX = (x / size) * Math.PI * 2 * frequency;
+      const y = fillHeight + Math.sin(normalizedX + phase) * amplitude;
+      pathData += ` L ${x} ${y}`;
     }
 
-    d += ` L ${size} ${size} L 0 ${size} Z`;
+    pathData += ` L ${size} ${size} L 0 ${size} Z`;
 
-    return { d };
+    return {
+      d: pathData,
+    };
   });
 
   return (
@@ -260,51 +236,13 @@ function AnimatedWave({
   );
 }
 
-interface AnimatedPercentageTextProps {
-  percentage: Animated.SharedValue<number>;
+interface PercentageDisplayProps {
+  percentage: number;
   theme: any;
 }
 
-function AnimatedPercentageText({
-  percentage,
-  theme,
-}: AnimatedPercentageTextProps) {
-  const animatedStyle = useAnimatedStyle(() => {
-    return {
-      transform: [
-        {
-          scale: interpolate(
-            percentage.value % 1,
-            [0, 0.5, 1],
-            [1, 1.02, 1]
-          ),
-        },
-      ],
-    };
-  });
-
-  return (
-    <Animated.View style={animatedStyle}>
-      <AnimatedPercentageNumber percentage={percentage} theme={theme} />
-    </Animated.View>
-  );
-}
-
-function AnimatedPercentageNumber({
-  percentage,
-  theme,
-}: {
-  percentage: Animated.SharedValue<number>;
-  theme: any;
-}) {
-  const [displayValue, setDisplayValue] = React.useState(0);
-
-  React.useEffect(() => {
-    const interval = setInterval(() => {
-      setDisplayValue(Math.round(percentage.value));
-    }, 16);
-    return () => clearInterval(interval);
-  }, [percentage]);
+function PercentageDisplay({ percentage, theme }: PercentageDisplayProps) {
+  const displayValue = Math.round(percentage);
 
   return (
     <ThemedText type="h1" style={[styles.percentageText, { color: theme.text }]}>
@@ -323,7 +261,6 @@ const styles = StyleSheet.create({
   },
   outerRing: {
     position: "absolute",
-    borderWidth: 3,
   },
   innerCircle: {
     overflow: "hidden",
