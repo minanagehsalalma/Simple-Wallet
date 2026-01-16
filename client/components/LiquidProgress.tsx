@@ -127,34 +127,38 @@ export function LiquidProgress({
               </ClipPath>
             </Defs>
             <G clipPath="url(#circleClip)">
-              <WaveFill
-                size={innerSize}
-                wavePhase={wavePhase}
-                fillPercent={fillPercent}
-                color={isDark ? "rgba(74, 222, 128, 0.25)" : "rgba(34, 197, 94, 0.18)"}
-                amplitude={6}
-                frequency={1.2}
-                phaseOffset={0}
-              />
-              <WaveFill
-                size={innerSize}
-                wavePhase={wavePhase}
-                fillPercent={fillPercent}
-                color={isDark ? "rgba(74, 222, 128, 0.4)" : "rgba(34, 197, 94, 0.28)"}
-                amplitude={4}
-                frequency={1.8}
-                phaseOffset={Math.PI / 3}
-              />
-              <WaveFill
-                size={innerSize}
-                wavePhase={wavePhase}
-                fillPercent={fillPercent}
-                color={theme.primary}
-                amplitude={5}
-                frequency={1.5}
-                phaseOffset={Math.PI}
-                opacity={isDark ? 0.7 : 0.6}
-              />
+              {clampedPercentage > 0 ? (
+                <>
+                  <WaveFill
+                    size={innerSize}
+                    wavePhase={wavePhase}
+                    fillPercent={fillPercent}
+                    color={isDark ? "rgba(74, 222, 128, 0.25)" : "rgba(34, 197, 94, 0.18)"}
+                    amplitude={6}
+                    frequency={1.2}
+                    phaseOffset={0}
+                  />
+                  <WaveFill
+                    size={innerSize}
+                    wavePhase={wavePhase}
+                    fillPercent={fillPercent}
+                    color={isDark ? "rgba(74, 222, 128, 0.4)" : "rgba(34, 197, 94, 0.28)"}
+                    amplitude={4}
+                    frequency={1.8}
+                    phaseOffset={Math.PI / 3}
+                  />
+                  <WaveFill
+                    size={innerSize}
+                    wavePhase={wavePhase}
+                    fillPercent={fillPercent}
+                    color={theme.primary}
+                    amplitude={5}
+                    frequency={1.5}
+                    phaseOffset={Math.PI}
+                    opacity={isDark ? 0.7 : 0.6}
+                  />
+                </>
+              ) : null}
             </G>
           </Svg>
 
